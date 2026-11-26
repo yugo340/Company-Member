@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmls:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>勤怠打刻・履歴</title>
+</head>
+<body>
+	<h2>勤怠打刻・履歴</h2>
+	
+	<!-- 打刻ボタンエリア -->
+	<div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
+		<h3>本日の打刻 (<span th:text="${today}"></span>)</h3>
+		
+		<!-- 出勤ボタン：未出勤 かつ 全休でない場合に有効 -->
+		<form th:action="@{/attendance/clock-in}" method="post" style="display:inline;">
+			<button type="submit" th:disabled="${todayAttendance != null && (todayAttendance.clockIn != null || todayAttendance.workType == 'PAID_FULL')}">出勤</button>
+		</form>
+		
+		<!-- 今日出勤済み かつ 未退勤のみ「退勤」を押せる -->
+		<form th:action="@{/attendance/clock-out}" method="post" style="display:inline; margin-left: 10px;">
+			<label>休憩(分) :
+				<input type="number" name="breakMinutes" value="60" min="0" max="480" style="width: 60px;" th:disabled="${todayAttendance == null || todayAttendance.clockIn == null || todayAttendance.clockOut != null}" />	
+			</label>
+			<button type="submit" th:disabled="${todayAttendance == null || todayAttendance.clockIn == null || todayAttendance.clockOut != null}">退勤</button>
+		</form>
+	</div>
+	
+	<!-- 手動登録・休暇指定エリア -->
+	<div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
+		<h3>勤怠の手動登録・修正(出退勤・休憩・休暇)</h3>
+		<form th:action="@{/attendance/leave}" method="post">
+			<div style="margin-bottom: 8px;">
+				<label>対象日：
+					<input type="date" name="workDate" th:value="${today}" required />
+				</label>
+				<label style="margin-left: 10px;">区分：
+					<select name="workType">
+						<option value="NORMAL">通常勤務</option>
+						<option value="PAID_FULL">有給(全日休暇)</option>
+						<option value="PAID_AM">有給(午前半日休暇)</option>
+						<option value="PAID_PM">有給(午後半日休暇)</option>
+					</select>
+				</label>
+			</div>
+			<div>
+				<lavel style="margin-left: 10px;">休憩(分)：
+					<input type="number" name="breakMinutes" value="0" min="0" max="480" style="width: 60px;" />
+				</lavel>
+				<button type="submit" style="margin-left: 10px;">登録・更新</button>
+			</div>
+		</form>
+	</div>
+	
+	<hr>
+	
+	<h3>勤怠履歴</h3>
+	<table border="1">
+		<thead>
+			<tr>
+				<th>日付</th>
+				<th>勤務区分</th>
+				<th>出勤時刻</th>
+				<th>退勤時刻</th>
+				<th>休憩時間</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="att : ${history}">
+				<td th:text="${att.workDate}">2026-11-15</td>
+				<td>
+					<span th:switch="${att.workType}">
+						<span th:case="'PAID_FULL'">有給(全日休暇)</span>
+						<span th:case="'PAID_AM'">有給(午前半日休暇)</span>
+						<span th:case="'PAID_FM'">有給(午後半日休暇)</span>
+						<span th:case="*">通常勤務</span>
+					</span>
+				</td>
+				<td th:text="${att.clockIn != null ? #temporals.format(att.clockIn, 'HH:mm:ss') : '-'}">09:00:00</td>
+				<td th:text="${att.clockOut != null ? #temporals.format(att.clockOut, 'HH:mm:ss') : (att.workType == 'PAID_FULL' ? '-' : '勤務中')}">18:00:00</tdth>
+				<td th:text="${att.breakMinutes + ' 分'}">60 分</td>
+			</tr>
+		</tbody>
+	</table>
+	
+	<br>
+	<a th:href="@{/home}">ホームに戻る</a>
+</body>
+</html>

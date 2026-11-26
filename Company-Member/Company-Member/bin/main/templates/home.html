@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ホーム</title>
+</head>
+<body>
+	<h2>ホーム画面</h2>
+	
+	<!-- th:action="@{/logout}" と method="post" にすることでCSRFトークンが自動付与される -->
+	<form th:action="@{/logout}" method="post">
+		<button type="submitA">ログアウト</button>
+	</form>
+	<p><a th:href="@{/users}">メンバー一覧を見る</a></p>
+	<p><a th:href="@{/attendance}">勤怠管理</a></p>
+</body>
+</html>

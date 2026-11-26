@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>ログイン</title>
+</head>
+<body>
+	<h2>ログイン</h2>
+	<!-- エラー時のメッセージ -->
+	<div th:if="${param.error}" style="color:red;">
+		ユーザー名またはパスワードが正しくありません。
+	</div>
+	<!-- th:actionを使うことでCSRFトークンが自動付与される -->
+	<form th:action="@{/login}" method="post">
+		<div>
+			<label>ユーザー名: <input type="text" name="username" /></label>
+		</div>
+		<div>
+			<label>パスワード: <input type="password" name="password" /></label>
+		</div>
+		<button type="submit">ログイン</button>
+	</form>
+	<div th:if="${param.logout}" style="color: green;">
+		ログアウトしました。
+	</div>
+</body>
+</html>
