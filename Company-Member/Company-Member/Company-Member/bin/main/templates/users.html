@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<title>ユーザー管理</title>
+</head>
+<body>
+	<h2>メンバー一覧</h2>
+	
+	<a sec:authorize="hasRole('ADMIN')" th:href="@{/users/new}">新規アカウント登録</a>
+	<table border="1">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>ユーザー名</th>
+				<th>権限</th>
+				<th sec:authorize="hasRole('ADMIN')">操作</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- users の中身を1件ずつ user に取り出してループ -->
+			<tr th:each="user : ${users}">
+				<td th:text="${user.id}">1</td>
+				<td th:text="${user.username}">admin</td>
+				<td th:text="${user.role == 'ROLE_ADMIN'} ? '管理者' : '一般ユーザー'">管理者</td>
+				<td sec:authorize="hasRole('ADMIN')">
+					<a th:href="@{/users/edit/{id}(id=${user.id})}">編集</a>
+					
+					<form th:action="@{/users/delete/{id}(id=${user.id})}" method="post" style="display:inline;">
+						<button type="submit" onclick="return confirm('本当に削除しますか？');">削除</button>
+					</form>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	
+	<br>
+	<a th:href="@{/home}">ホームに戻る</a>
+</body>
+</html>
